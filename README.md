@@ -39,3 +39,9 @@ Edit `settings.json` to change the members (in payout order), first payday, days
 - A late payment is entered in the next round, so its exact date is not recorded.
 - No login, and one stokvel at a time.
 
+## Live app
+
+[Open the stokvel tracker](https://mnm-stokvel.streamlit.app/)
+
+This is a trial version. 
+Use made-up names while testing, and download the book before closing the page.
