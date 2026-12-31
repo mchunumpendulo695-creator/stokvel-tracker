@@ -22,7 +22,3 @@ Keeps the books for a 12-member stokvel: what each payout has received, who owes
 
 - Member names, payout order and first Friday (1 January 2027) are set in the code.
 - Terminal only, with no login or data entry screen.
-
-## AI use
-
-The full program, tests and this README were written with AI assistance.
