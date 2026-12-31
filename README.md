@@ -10,6 +10,10 @@ Keeps the books for a 12-member stokvel: what each payout has received, who owes
 - Payments clear old debts first, then the current round. Extra is kept as credit.
 - The cycle ends after 12 rounds.
 
+## Settings
+
+Edit `settings.json` to change the members (in payout order), first payday, days between rounds, contribution and penalty.
+
 ## Run it
 
     python stokvel.py 2027-01-09
@@ -20,5 +24,9 @@ Keeps the books for a 12-member stokvel: what each payout has received, who owes
 
 ## Limits
 
-- Member names, payout order and first Friday (1 January 2027) are set in the code.
+- One stokvel at a time.
 - Terminal only, with no login or data entry screen.
+
+## AI use
+
+The full program, tests and this README were written with AI assistance.

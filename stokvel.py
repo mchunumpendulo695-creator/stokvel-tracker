@@ -1,26 +1,42 @@
 """Stokvel bookkeeping. All money is held in cents, so there are no rounding errors."""
 import csv
+import json
 import sys
 from datetime import date, timedelta
 from decimal import Decimal
 
-MEMBERS = [f"Member {n}" for n in range(1, 13)]  # in ballot order
-FIRST_FRIDAY = date(2027, 1, 1)
-CONTRIBUTION = 4000_00
+def load_settings(path):
+    """Read the stokvel's own rules, so other groups need no code changes."""
+    with open(path) as f:
+        raw = json.load(f)
+    settings = {
+        "members": raw["members"],  # in ballot order
+        "first_payday": date.fromisoformat(raw["first_payday"]),
+        "days_between_rounds": raw["days_between_rounds"],
+        "contribution": int(Decimal(str(raw["contribution"])) * 100),  # cents
+        "penalty_percent": raw["penalty_percent"],
+    }
+    members = settings["members"]
+    if len(members) < 2 or len(set(members)) != len(members):
+        raise ValueError("need at least 2 members, each with a different name")
+    if settings["contribution"] <= 0 or settings["days_between_rounds"] <= 0:
+        raise ValueError("contribution and days_between_rounds must be above 0")
+    if settings["penalty_percent"] < 0:
+        raise ValueError("penalty_percent cannot be negative")
+    return settings
 
 
-def due_date(number):
-    """Round 1 is the first Friday, then every second Friday."""
-    return FIRST_FRIDAY + timedelta(weeks=2 * (number - 1))
+def due_date(settings, number):
+    return settings["first_payday"] + timedelta(days=settings["days_between_rounds"] * (number - 1))
 
 
-def load_payments(path):
+def load_payments(path, members):
     payments = []
     with open(path, newline="") as f:
         for line, row in enumerate(csv.DictReader(f), start=2):
             member = row["member"].strip()
             cents = Decimal(row["amount"]) * 100
-            if member not in MEMBERS:
+            if member not in members:
                 raise ValueError(f"line {line}: unknown member {member!r}")
             if cents <= 0 or cents != int(cents):
                 raise ValueError(f"line {line}: bad amount {row['amount']!r}")
@@ -28,11 +44,12 @@ def load_payments(path):
     return sorted(payments)
 
 
-def run(payments, today):
+def run(payments, today, settings):
     """Replay every round and payment up to today."""
+    members = settings["members"]
     debts = []  # oldest first
-    credit = {m: 0 for m in MEMBERS}
-    received = {m: 0 for m in MEMBERS}
+    credit = {m: 0 for m in members}
+    received = {m: 0 for m in members}
     owing_now = {}  # unpaid amounts for the round that is still open
     waiting = [p for p in sorted(payments) if p[0] <= today]
 
@@ -50,9 +67,9 @@ def run(payments, today):
             received[recipient] += part
         return money - part
 
-    for number, recipient in enumerate(MEMBERS, start=1):
-        due = due_date(number)
-        owing_now = {m: CONTRIBUTION for m in MEMBERS if m != recipient}
+    for number, recipient in enumerate(members, start=1):
+        due = due_date(settings, number)
+        owing_now = {m: settings["contribution"] for m in members if m != recipient}
         for member in owing_now:  # use money paid in advance
             used = min(credit[member], owing_now[member])
             credit[member] -= used
@@ -65,7 +82,7 @@ def run(payments, today):
             break
         for member, unpaid in owing_now.items():
             if unpaid:
-                for kind, amount in (("arrears", unpaid), ("penalty", unpaid // 10)):
+                for kind, amount in (("arrears", unpaid), ("penalty", unpaid * settings["penalty_percent"] // 100)):
                     debts.append({"member": member, "to": recipient, "round": number,
                                   "kind": kind, "left": amount})
         owing_now = {}
@@ -104,4 +121,6 @@ def report(result, today):
 
 if __name__ == "__main__":
     today = date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else date.today()
-    report(run(load_payments("payments.csv"), today), today)
+    settings = load_settings("settings.json")
+    payments = load_payments("payments.csv", settings["members"])
+    report(run(payments, today, settings), today)
