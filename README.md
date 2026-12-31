@@ -56,6 +56,3 @@ The tests cover the main rules. They do not cover `enter.py`, bad CSV rows or ba
 - A late payment is entered in the next round, so its exact date is not recorded.
 - No login, and one stokvel at a time.
 
-## AI use
-
-The program, tests and this README were written with AI assistance.
