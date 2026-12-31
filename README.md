@@ -38,21 +38,14 @@ Edit `settings.json` to change the members (in payout order), first payday, days
 | `app.py` | The app |
 | `book.py` | Saving, loading and the member summary |
 | `stokvel.py` | The rules and the report |
-| `enter.py` | Asks for payments, using the rules in `stokvel.py` |
 | `settings.json` | This stokvel's settings |
-| `payments.csv` | Made-up sample payments |
-| `test_stokvel.py` | Checks the rules |
 
 ## Test it
 
     pip install pytest
     python -m pytest
 
-The tests cover the main rules. They do not cover `enter.py`, bad CSV rows or bad settings.
-
 ## Limits
-
-- `enter.py` starts at round 1 every time and saves only when you finish.
 - A late payment is entered in the next round, so its exact date is not recorded.
 - No login, and one stokvel at a time.
 
