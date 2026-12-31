@@ -8,7 +8,10 @@ from decimal import Decimal
 def load_settings(path):
     """Read the stokvel's own rules, so other groups need no code changes."""
     with open(path) as f:
-        raw = json.load(f)
+        return parse_settings(json.load(f))
+
+
+def parse_settings(raw):
     settings = {
         "members": raw["members"],  # in ballot order
         "first_payday": date.fromisoformat(raw["first_payday"]),

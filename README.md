@@ -12,6 +12,13 @@ Keeps the books for a stokvel: what each member has received, who owes what, and
 
 ## Use it
 
+The app (see `GUIDE.md`):
+
+    pip install -r requirements.txt
+    python -m streamlit run app.py
+
+Other ways:
+
 Type in payments round by round:
 
     python enter.py
@@ -28,6 +35,8 @@ Edit `settings.json` to change the members (in payout order), first payday, days
 
 | File | Purpose |
 | :--- | :--- |
+| `app.py` | The app |
+| `book.py` | Saving, loading and the member summary |
 | `stokvel.py` | The rules and the report |
 | `enter.py` | Asks for payments, using the rules in `stokvel.py` |
 | `settings.json` | This stokvel's settings |
@@ -46,3 +55,7 @@ The tests cover the main rules. They do not cover `enter.py`, bad CSV rows or ba
 - `enter.py` starts at round 1 every time and saves only when you finish.
 - A late payment is entered in the next round, so its exact date is not recorded.
 - No login, and one stokvel at a time.
+
+## AI use
+
+The program, tests and this README were written with AI assistance.
