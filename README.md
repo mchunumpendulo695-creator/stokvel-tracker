@@ -17,16 +17,6 @@ The app (see `GUIDE.md`):
     pip install -r requirements.txt
     python -m streamlit run app.py
 
-Other ways:
-
-Type in payments round by round:
-
-    python enter.py
-
-Or print a report from `payments.csv` as at a chosen date:
-
-    python stokvel.py 2027-01-09
-
 ## Settings
 
 Edit `settings.json` to change the members (in payout order), first payday, days between rounds, contribution and penalty.
