@@ -1,60 +1,52 @@
-# Festive-season road deaths by province
+# Stokvel tracker
 
-**Question:** which South African provinces had the most road deaths relative to their registered vehicles?
+Keeps the books for a stokvel: what each member has received, who owes what, and who has paid in advance. It records money; it does not move it.
 
-**Finding:** Gauteng had the most deaths (316) but the lowest rate. Eastern Cape had the highest rate, about four times Gauteng’s.
+## Rules
 
-## Results: 1 December 2023 to 11 January 2024
+- Every member except that round's recipient pays the contribution by payday (R4,000 every second Friday by default).
+- Anything unpaid after payday becomes arrears, plus a once-off penalty (10% of the arrears by default).
+- Arrears and penalties go to the member who was short-paid.
+- Payments clear old debts first, then the current round. Extra is kept as credit.
+- The cycle ends when every member has had one payout round.
 
-| Province | Deaths | Registered vehicles | Deaths per 100,000 vehicles |
-| :--- | ---: | ---: | ---: |
-| Eastern Cape | 217 | 859,167 | 25.3 |
-| Limpopo | 182 | 789,859 | 23.0 |
-| Mpumalanga | 167 | 928,611 | 18.0 |
-| Northern Cape | 51 | 295,367 | 17.3 |
-| KwaZulu-Natal | 257 | 1,763,284 | 14.6 |
-| North West | 96 | 665,967 | 14.4 |
-| Free State | 89 | 648,667 | 13.7 |
-| Western Cape | 177 | 2,142,628 | 8.3 |
-| Gauteng | 316 | 5,039,485 | 6.3 |
+## Use it
 
-`rate = deaths / registered vehicles × 100,000`
+Type in payments round by round:
 
-## Source
+    python enter.py
 
-Road Traffic Management Corporation (RTMC), *State of Road Safety Report, 2023-2024 Festive*.
+Or print a report from `payments.csv` as at a chosen date:
 
-- Deaths: Table 2, page 21
-- Registered vehicles, December 2023: Table 4, page 31
+    python stokvel.py 2027-01-09
 
-The PDF is not included in this repository.
+## Settings
 
-## How it works
+Edit `settings.json` to change the members (in payout order), first payday, days between rounds, contribution and penalty.
 
-| File | What it does |
+## Files
+
+| File | Purpose |
 | :--- | :--- |
-| `extract.py` | Reads deaths by province from page 21 and saves `data/fatalities.csv` |
-| `vehicles.py` | Reads registered vehicles by province from page 31 |
-| `analyse.py` | Calculates each province’s rate and ranks them |
+| `stokvel.py` | The rules and the report |
+| `enter.py` | Asks for payments, using the rules in `stokvel.py` |
+| `settings.json` | This stokvel's settings |
+| `payments.csv` | Made-up sample payments |
+| `test_stokvel.py` | Checks the rules |
 
-## Run it
+## Test it
 
-Save the report as `data/report.pdf`, then:
+    pip install pytest
+    python -m pytest
 
-```
-pip install -r requirements.txt
-python extract.py
-python analyse.py
-```
-
-## Checks
-
-The scripts stop if the provinces do not add up to the national total. This would not catch two provinces being swapped, so compare the values with the report.
+The tests cover the main rules. They do not cover `enter.py`, bad CSV rows or bad settings.
 
 ## Limits
 
-- One festive period only, so this is not a trend or an annual rate.
-- Vehicle totals include towed vehicles such as trailers.
-- Vehicles are not necessarily driven in the province where they are registered.
-- The rates do not show why crashes happen or which roads are dangerous.
-- The scripts rely on page positions in this report and will probably not work on another.
+- `enter.py` starts at round 1 every time and saves only when you finish.
+- A late payment is entered in the next round, so its exact date is not recorded.
+- No login, and one stokvel at a time.
+
+## AI use
+
+The program, tests and this README were written with AI assistance.
