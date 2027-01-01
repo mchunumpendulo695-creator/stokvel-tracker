@@ -34,24 +34,51 @@ books_tab, pay_tab, rules_tab = st.tabs(["Books", "Payments", "Members and rules
 
 with rules_tab:
     raw = state.settings
-    with st.form("rules"):
-        names = st.text_area("Members, one per line, in payout order", "\n".join(raw["members"]), height=300)
-        first = st.date_input("First payday", date.fromisoformat(raw["first_payday"]))
-        gap = st.number_input("Days between rounds", 1, 366, raw["days_between_rounds"])
-        amount = st.number_input("Contribution (R)", 1.0, value=float(raw["contribution"]))
-        penalty = st.number_input("Penalty (% of what is unpaid)", 0, 100, raw["penalty_percent"])
-        if st.form_submit_button("Save rules"):
-            new = {"members": [n.strip() for n in names.splitlines() if n.strip()],
-                   "first_payday": first.isoformat(), "days_between_rounds": gap,
-                   "contribution": round(amount, 2), "penalty_percent": penalty}
-            try:
-                parse_settings(new)
-                if any(p[1] not in new["members"] for p in state.payments):
-                    raise ValueError("a member with recorded payments is missing from the list")
-                state.settings = new
-                st.rerun()
-            except ValueError as error:
-                st.error(f"Not saved: {error}")
+
+    def save(label, changes):
+        """Check and save one setting, leaving the others as they are."""
+        new = {**state.settings, **changes}
+        try:
+            parse_settings(new)
+            if any(p[1] not in new["members"] for p in state.payments):
+                raise ValueError("a member with recorded payments is missing from the list")
+        except ValueError as error:
+            st.error(f"Not saved: {error}")
+            return
+        state.settings = new
+        state.saved = f"{label} saved."
+        st.rerun()
+
+    if "saved" in state:
+        st.success(state.pop("saved"))
+
+    # No st.form here: "Save all changes" has to read every box at once
+    names = st.text_area("Members, one per line, in payout order", "\n".join(raw["members"]), height=300)
+    member_list = [n.strip() for n in names.splitlines() if n.strip()]
+    if st.button("Save members"):
+        save("Members", {"members": member_list})
+
+    first = st.date_input("First payday", date.fromisoformat(raw["first_payday"]))
+    if st.button("Save first payday"):
+        save("First payday", {"first_payday": first.isoformat()})
+
+    gap = st.number_input("Days between rounds", 1, 366, raw["days_between_rounds"])
+    if st.button("Save days between rounds"):
+        save("Days between rounds", {"days_between_rounds": gap})
+
+    amount = st.number_input("Contribution (R)", 1.0, value=float(raw["contribution"]))
+    if st.button("Save contribution"):
+        save("Contribution", {"contribution": round(amount, 2)})
+
+    penalty = st.number_input("Penalty (% of what is unpaid)", 0, 100, raw["penalty_percent"])
+    if st.button("Save penalty"):
+        save("Penalty", {"penalty_percent": penalty})
+
+    st.divider()
+    if st.button("Save all changes", type="primary"):
+        save("All changes", {"members": member_list, "first_payday": first.isoformat(),
+                             "days_between_rounds": gap, "contribution": round(amount, 2),
+                             "penalty_percent": penalty})
     st.caption("Changing rules or order recalculates all past rounds.")
 
 settings = parse_settings(state.settings)
